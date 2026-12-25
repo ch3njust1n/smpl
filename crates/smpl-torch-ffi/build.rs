@@ -1,5 +1,6 @@
-//! Cargo build script compiling the C++20 LibTorch 2.13+cu130 compute bridge directly
-//! against the installed LibTorch headers & shared libraries with embedded RPATH.
+//! Cargo build script compiling the C++20 LibTorch compute bridge directly
+//! against the installed LibTorch headers & shared libraries (CUDA or CPU-only)
+//! with embedded RPATH.
 
 use std::env;
 use std::path::{Path, PathBuf};
@@ -91,10 +92,19 @@ fn main() {
     println!("cargo:lib_dir={}", lib_dir.display());
     println!("cargo:rustc-link-search=native={}", lib_dir.display());
     println!("cargo:rustc-link-arg=-Wl,-rpath,{}", lib_dir.display());
-    // Ensure CUDA libraries inside libtorch_cuda.so are linked eagerly
-    println!("cargo:rustc-link-arg=-Wl,--no-as-needed");
-    println!("cargo:rustc-link-lib=dylib=torch_cuda");
-    println!("cargo:rustc-link-lib=dylib=c10_cuda");
+
+    // Link CUDA libraries eagerly when present (CUDA builds); skip cleanly on CPU-only LibTorch.
+    let has_torch_cuda = lib_dir.join("libtorch_cuda.so").exists();
+    let has_c10_cuda = lib_dir.join("libc10_cuda.so").exists();
+    if has_torch_cuda || has_c10_cuda {
+        println!("cargo:rustc-link-arg=-Wl,--no-as-needed");
+        if has_torch_cuda {
+            println!("cargo:rustc-link-lib=dylib=torch_cuda");
+        }
+        if has_c10_cuda {
+            println!("cargo:rustc-link-lib=dylib=c10_cuda");
+        }
+    }
     println!("cargo:rustc-link-lib=dylib=torch");
     println!("cargo:rustc-link-lib=dylib=torch_cpu");
     println!("cargo:rustc-link-lib=dylib=c10");

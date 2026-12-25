@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  test-pure-rust:
+    name: Workspace Tests (Pure-Rust / Seeder Build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: pure-rust
+
+      - name: Run workspace test suite (no LibTorch)
+        run: cargo test --workspace --no-default-features
+
+      - name: Build zero-LibTorch Seeder CLI (release)
+        run: cargo build --release -p smpl-cli --no-default-features
+
+      - name: Smoke-test CLI estimator and simulator
+        run: |
+          ./target/release/smpl estimate --all
+          ./target/release/smpl sim --peers 16 --compare-uniforms 2,4 --dcs 2
+
+  test-libtorch-cpu:
+    name: Workspace Tests (C++20 LibTorch 2.13 CPU)
+    runs-on: ubuntu-latest
+    env:
+      LIBTORCH_VERSION: "2.13.0"
+      LIBTORCH: ${{ runner.temp }}/libtorch
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache LibTorch CPU
+        id: cache-libtorch
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/libtorch
+          key: libtorch-${{ env.LIBTORCH_VERSION }}-cpu-linux-x64
+
+      - name: Download LibTorch CPU
+        if: steps.cache-libtorch.outputs.cache-hit != 'true'
+        run: |
+          curl -fSL "https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-${LIBTORCH_VERSION}%2Bcpu.zip" \
+            -o "${RUNNER_TEMP}/libtorch.zip"
+          unzip -q "${RUNNER_TEMP}/libtorch.zip" -d "${RUNNER_TEMP}"
+          rm -f "${RUNNER_TEMP}/libtorch.zip"
+          test -d "${LIBTORCH}/include" && test -d "${LIBTORCH}/lib"
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: libtorch-cpu-${{ env.LIBTORCH_VERSION }}
+
+      - name: Run workspace test suite with C++20 LibTorch FFI
+        run: |
+          cargo test --workspace
+          test -n "$(find target/debug/build -name libsmpl_torch_bridge.a -print -quit)"
+
+      - name: Build release CLI with LibTorch FFI
+        run: |
+          cargo build --release --bin smpl
+          ./target/release/smpl estimate --all
