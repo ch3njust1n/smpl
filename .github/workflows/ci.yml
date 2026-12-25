@@ -49,7 +49,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       LIBTORCH_VERSION: "2.13.0"
-      LIBTORCH: ${{ runner.temp }}/libtorch
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -71,7 +70,11 @@ jobs:
             -o "${RUNNER_TEMP}/libtorch.zip"
           unzip -q "${RUNNER_TEMP}/libtorch.zip" -d "${RUNNER_TEMP}"
           rm -f "${RUNNER_TEMP}/libtorch.zip"
-          test -d "${LIBTORCH}/include" && test -d "${LIBTORCH}/lib"
+
+      - name: Configure LIBTORCH environment
+        run: |
+          test -d "${RUNNER_TEMP}/libtorch/include" && test -d "${RUNNER_TEMP}/libtorch/lib"
+          echo "LIBTORCH=${RUNNER_TEMP}/libtorch" >> "$GITHUB_ENV"
 
       - name: Cache Cargo registry and build artifacts
         uses: Swatinem/rust-cache@v2
