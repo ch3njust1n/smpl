@@ -1,0 +1,76 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/smpl-core",
+    "crates/smpl-topology",
+    "crates/smpl-torrent",
+    "crates/smpl-compression",
+    "crates/smpl-optim",
+    "crates/smpl-data",
+    "crates/smpl-p2p",
+    "crates/smpl-torch-ffi",
+    "crates/smpl-engine",
+    "crates/smpl-cli",
+]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1.0"
+async-trait = "0.1"
+blake3 = "1.5"
+bytemuck = { version = "1.19", features = ["derive"] }
+clap = { version = "4.5", features = ["derive"] }
+flate2 = "1.0"
+futures = "0.3"
+half = { version = "2.4", features = ["bytemuck", "serde"] }
+hex = "0.4"
+hmac = "0.12"
+libp2p = { version = "0.54", features = [
+    "tokio",
+    "quic",
+    "tcp",
+    "noise",
+    "yamux",
+    "kad",
+    "gossipsub",
+    "mdns",
+    "identify",
+    "request-response",
+    "autonat",
+    "relay",
+    "dcutr",
+    "macros",
+] }
+memmap2 = "0.9"
+rand = "0.8"
+rand_chacha = "0.3"
+rayon = "1.10"
+safetensors = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+tar = "0.4"
+tempfile = "3.14"
+tokio = { version = "1.43", features = ["full"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+smpl-core = { path = "crates/smpl-core" }
+smpl-topology = { path = "crates/smpl-topology" }
+smpl-torrent = { path = "crates/smpl-torrent" }
+smpl-compression = { path = "crates/smpl-compression" }
+smpl-optim = { path = "crates/smpl-optim" }
+smpl-data = { path = "crates/smpl-data" }
+smpl-p2p = { path = "crates/smpl-p2p" }
+smpl-torch-ffi = { path = "crates/smpl-torch-ffi" }
+smpl-engine = { path = "crates/smpl-engine" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

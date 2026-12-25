@@ -1,0 +1,21 @@
+[package]
+name = "smpl-torch-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+links = "smpl_torch_bridge"
+
+[features]
+default = ["libtorch"]
+libtorch = []
+
+[dependencies]
+anyhow.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+safetensors.workspace = true
+smpl-core.workspace = true
+
+[build-dependencies]
+cc = "1.2"

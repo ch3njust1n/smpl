@@ -1,0 +1,89 @@
+# SMPL v2 Swarm Manifest: 120B Multi-Datacenter Streaming HG-SGD + BitTorrent Seeding
+schema_version = 2
+name = "smpl-120b-multidc-hgsgd"
+description = "120B dense Transformer across multi-DC compute islands with 64 streaming fragments, 4-bit E3M0 + SPARTA, Muon + Outer Nesterov, and BitTorrent-style BLAKE3 seeding."
+piece_size = 16777216 # 16 MiB pieces
+dataset_shards = []
+
+[model]
+preset = "120b"
+
+[hypergraph]
+uniform = 4
+regular = 2
+variety = 2
+hyperepochs = 0 # continuous BitTorrent-style swarm
+local_steps = 64
+async_mid = true
+quorum_ratio = 0.75
+grace_window_ms = 10000
+round_timeout_ms = 600000
+sync_strategy = "gossip_outer"
+topology_policy = "latency_tiered"
+cross_dc_bridge_prob = 0.45
+use_allreduce = true
+
+[diversity]
+enabled = true
+target_dispersion_min = 0.002
+target_dispersion_max = 0.08
+base_consensus_alpha = 0.5
+boltzmann_temp = 0.5
+pbt_bottom_frac = 0.25
+pbt_top_frac = 0.25
+migration_cooldown_rounds = 3
+novelty_weight = 0.25
+anchor_blend_beta = 0.65
+
+[fragment]
+num_fragments = 64
+strategy = "strided"
+streaming_overlap = true
+offload_outer_state_to_cpu = true
+
+[compression]
+method = "e3m0"
+sparsity = 0.05
+block_size = 64
+error_feedback = true
+stochastic_rounding = true
+wire_deflate = false
+sparta_enabled = true
+sparta_ratio = 0.002
+
+[inner_optim]
+kind = "muon"
+lr = 0.00015
+muon_lr = 0.01
+muon_momentum = 0.95
+muon_ns_steps = 5
+weight_decay = 0.1
+grad_clip = 1.0
+warmup_steps = 2000
+total_steps = 500000
+use_bf16 = true
+
+[outer_optim]
+kind = "nesterov"
+lr = 0.7
+momentum = 0.9
+token_weighted = true
+staleness_mode = "lookahead"
+staleness_alpha = 0.5
+max_staleness = 16
+trust_region_clip = 2.5
+
+[security]
+byzantine_filter = "cosine_krum"
+max_norm_ratio = 4.0
+min_cosine_sim = -0.15
+smpc_enabled = false
+
+[data]
+source = "memmap_shards"
+paths = ["/mnt/nvme/corpus/fineweb_edu"]
+seq_len = 4096
+batch_size = 4
+vocab_size = 128256
+token_dtype_bytes = 2
+seed = 1337

@@ -1,10 +1,8 @@
-.*
-!/.gitignore
-*.pyc
-bin/
-data/mnist
-dev/
+target/
+.smpl-store/
 logs/
+checkpoints/
 *.log
-distributed/test.py
-distributed/model/test.py
+*.safetensors
+*.bin
+.DS_Store

@@ -1,0 +1,33 @@
+[package]
+name = "smpl-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["libtorch"]
+libtorch = ["smpl-torch-ffi/libtorch"]
+
+[dependencies]
+anyhow.workspace = true
+blake3.workspace = true
+bytemuck.workspace = true
+hex.workspace = true
+libp2p.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+smpl-compression.workspace = true
+smpl-core.workspace = true
+smpl-data.workspace = true
+smpl-optim.workspace = true
+smpl-p2p.workspace = true
+smpl-topology.workspace = true
+smpl-torch-ffi.workspace = true
+smpl-torrent.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

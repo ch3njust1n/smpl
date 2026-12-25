@@ -1,0 +1,11 @@
+[package]
+name = "smpl-topology"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rand.workspace = true
+rand_chacha.workspace = true
+serde.workspace = true
+smpl-core.workspace = true
