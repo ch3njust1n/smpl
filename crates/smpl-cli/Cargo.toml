@@ -1,0 +1,25 @@
+[package]
+name = "smpl-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "smpl"
+path = "src/main.rs"
+
+[features]
+default = ["libtorch"]
+libtorch = ["smpl-engine/libtorch", "smpl-torch-ffi/libtorch"]
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+smpl-core.workspace = true
+smpl-engine.workspace = true
+smpl-topology.workspace = true
+smpl-torch-ffi.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "smpl-compression"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+blake3.workspace = true
+bytemuck.workspace = true
+flate2.workspace = true
+half.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+smpl-core.workspace = true

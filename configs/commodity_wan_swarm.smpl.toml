@@ -1,0 +1,89 @@
+# SMPL v2 Swarm Manifest: Permissionless Commodity GPU Swarm (DeMo + SPARTA + Boltzmann Soup + Byzantine Guard)
+schema_version = 2
+name = "smpl-commodity-gpu-swarm"
+description = "Open BitTorrent-style training swarm for consumer GPUs (24GB RTX 3090/4090) over public internet using DeMo Block-DCT compression, SPARTA parameter tether, and Boltzmann Soup anti-collapse."
+piece_size = 4194304 # 4 MiB pieces
+dataset_shards = []
+
+[model]
+preset = "small"
+
+[hypergraph]
+uniform = 4
+regular = 1
+variety = 1
+hyperepochs = 0
+local_steps = 32
+async_mid = true
+quorum_ratio = 0.75
+grace_window_ms = 5000
+round_timeout_ms = 120000
+sync_strategy = "boltzmann_soup"
+topology_policy = "small_world"
+cross_dc_bridge_prob = 0.35
+use_allreduce = true
+
+[diversity]
+enabled = true
+target_dispersion_min = 0.003
+target_dispersion_max = 0.08
+base_consensus_alpha = 0.45
+boltzmann_temp = 0.4
+pbt_bottom_frac = 0.25
+pbt_top_frac = 0.25
+migration_cooldown_rounds = 3
+novelty_weight = 0.25
+anchor_blend_beta = 0.65
+
+[fragment]
+num_fragments = 8
+strategy = "greedy_bin_pack"
+streaming_overlap = true
+offload_outer_state_to_cpu = true
+
+[compression]
+method = "demo_int8"
+sparsity = 0.05
+block_size = 64
+error_feedback = true
+stochastic_rounding = true
+wire_deflate = true
+sparta_enabled = true
+sparta_ratio = 0.005
+
+[inner_optim]
+kind = "muon"
+lr = 0.0003
+muon_lr = 0.015
+muon_momentum = 0.95
+muon_ns_steps = 5
+weight_decay = 0.05
+grad_clip = 1.0
+warmup_steps = 50
+total_steps = 50000
+use_bf16 = true
+
+[outer_optim]
+kind = "nesterov"
+lr = 0.7
+momentum = 0.9
+token_weighted = true
+staleness_mode = "polynomial"
+staleness_alpha = 0.5
+max_staleness = 12
+trust_region_clip = 2.0
+
+[security]
+byzantine_filter = "cosine_krum"
+max_norm_ratio = 4.0
+min_cosine_sim = -0.15
+smpc_enabled = false
+
+[data]
+source = "synthetic_markov"
+paths = []
+seq_len = 256
+batch_size = 8
+vocab_size = 4096
+token_dtype_bytes = 2
+seed = 1337

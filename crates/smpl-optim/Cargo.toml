@@ -1,0 +1,16 @@
+[package]
+name = "smpl-optim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+blake3.workspace = true
+hmac.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rayon.workspace = true
+serde.workspace = true
+sha2.workspace = true
+smpl-core.workspace = true
